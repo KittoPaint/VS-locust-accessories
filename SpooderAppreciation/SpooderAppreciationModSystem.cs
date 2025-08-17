@@ -8,40 +8,26 @@ namespace SpooderAppreciation
 {
     public class SpooderAppreciationModSystem : ModSystem
     {
-
-        public override void StartPre(ICoreAPI api)
-        {
-
-        }
-
         public override void Start(ICoreAPI api)
         {
             base.Start(api);
             api.Logger.Notification("PickupLocust mod started on {0}", api.Side);
-            api.RegisterEntityBehaviorClass("pickuplocust", typeof(PickupLocustBehavior));
 
-            if (api.Side == EnumAppSide.Server)
+            api.RegisterItemClass("spooderappreciation:capturedlocust", typeof(CapturedLocustItem));
+            api.RegisterEntityBehaviorClass("spooderappreciation:pickuplocust", typeof(PickupLocustBehavior));
+
+            if (api is ICoreServerAPI sapi)
             {
-                var sapi = api as ICoreServerAPI;
-
-                sapi.Event.OnEntitySpawn += (entity) =>
+                sapi.Event.OnEntityLoaded += (entity) =>
                 {
-                    if (entity.Code?.Path.StartsWith("locust-") == true)
+                    if (entity.Code?.Path.StartsWith("locust-") == true
+                    && !entity.HasBehavior("spooderappreciation:pickuplocust"))
                     {
                         entity.AddBehavior(new PickupLocustBehavior(entity));
+                        sapi.Logger.Notification("[SpooderAppreciation] Attached PickupLocust to {0}", entity.Code);
                     }
                 };
             }
-        }
-
-        public override void StartServerSide(ICoreServerAPI api)
-        {
-            Mod.Logger.Notification("Hello from template mod server side: " + Lang.Get("spooderappreciation:hello"));
-        }
-
-        public override void StartClientSide(ICoreClientAPI api)
-        {
-            Mod.Logger.Notification("Hello from template mod client side: " + Lang.Get("spooderappreciation:hello"));
         }
 
     }

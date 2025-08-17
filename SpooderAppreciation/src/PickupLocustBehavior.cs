@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Vintagestory.GameContent;
@@ -36,21 +38,36 @@ namespace SpooderAppreciation.src
 
         private void HandlePickup(ICoreServerAPI sapi, EntityPlayer player, Entity entity)
         {
-            // Create an itemstack representing the locust
-            ItemStack locustStack = new ItemStack(sapi.World.GetItem(new AssetLocation("spooderappreciation:capturedlocust")));
-
-            // Try to give to player
-            if (!player.TryGiveItemStack(locustStack))
+            try
             {
-                sapi.World.SpawnItemEntity(locustStack, player.Pos.XYZ);
-            }
+                Item locustItem = player.World.ClassRegistry.CreateItem("spooderappreciation:capturedlocust");
+                if (locustItem == null)
+                {
+                    player.Api.Logger.Error("[SpooderAppreciation] item is null");
+                    return;
+                }
 
-            // Remove the entity from world
-            entity.Die(EnumDespawnReason.Removed);
+                player.Api.Logger.Notification("[SpooderAppreciation] capturedlocust item FOUND: {0}", locustItem.Code);
+
+                ItemStack locustStack = new ItemStack(locustItem, 1);
+                //locustStack.Attributes = new TreeAttribute();
+                //locustStack.Attributes = entity.Attributes.Clone();
+                locustStack.Attributes.SetString("entityCode", entity.Code.ToString());
+
+                if (!player.TryGiveItemStack(locustStack))
+                {
+                    sapi.World.SpawnItemEntity(locustStack, player.Pos.XYZ);
+                }
+                entity.Die(EnumDespawnReason.Removed);
+            }
+            catch (Exception ex)
+            {
+                player.Api.Logger.Error("[SpooderAppreciation] Exception in OnInteract: {0}\n{1}", ex.Message, ex.StackTrace);
+            }
         }
 
 
-        public override string PropertyName() => "pickuplocust";
+        public override string PropertyName() => "spooderappreciation:pickuplocust";
 
         //bool HasTag(Entity entity, string tag)
         //{
