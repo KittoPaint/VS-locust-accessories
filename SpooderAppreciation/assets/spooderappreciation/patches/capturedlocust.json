@@ -1,0 +1,7 @@
+﻿{
+    "code": "capturedlocust",
+    "class": "Item",
+    "maxStackSize": 1,
+    "shape": { "base": "game:entities/locust/normal" },
+    "creativeinventory": { "general": [ "locusts" ] }
+}
