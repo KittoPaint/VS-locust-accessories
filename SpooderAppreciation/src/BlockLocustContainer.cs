@@ -19,6 +19,7 @@ namespace SpooderAppreciation.src
         public const string CAPTURED_ENTITY_SHAPE = "capturedEntityShape";
         public const string CAPTURED_ENTITY_TEXTURE_ID = "capturedEntityTextureId";
         public const string CAPTURED_ENTITY_ROTATION = "capturedEntityRotation";
+
         public static Dictionary<string, CapturedEntityTextures> EntitiyTextureIds(ICoreAPI api)
         {
             Dictionary<string, CapturedEntityTextures> entityTextureSubIds;
@@ -38,7 +39,6 @@ namespace SpooderAppreciation.src
 
         public override void OnAttackingWith(IWorldAccessor world, Entity byEntity, Entity attackedEntity, ItemSlot itemslot)
         {
-            api.Logger.Notification($"PickupLocust entity {0}", attackedEntity);
             base.OnAttackingWith(world, byEntity, attackedEntity, itemslot);
             if (attackedEntity != null
                 && !itemslot.Itemstack.Attributes.HasAttribute(CAPTURED_ENTITY)
@@ -47,7 +47,7 @@ namespace SpooderAppreciation.src
                 ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "closed")));
                 itemslot.TakeOutWhole();
                 itemslot.Itemstack = newStack;
-                catchEntity(attackedEntity, itemslot.Itemstack);
+                CatchEntity(attackedEntity, itemslot.Itemstack);
                 attackedEntity.Die(EnumDespawnReason.PickedUp);
             }
         }
@@ -101,7 +101,7 @@ namespace SpooderAppreciation.src
             return new ItemStack(world.BlockAccessor.GetBlock(CodeWithVariant("type", "opened")));
         }
 
-        public void catchEntity(Entity entity, ItemStack stack)
+        private void CatchEntity(Entity entity, ItemStack stack)
         {
             stack.Attributes.SetBytes(CAPTURED_ENTITY, EntityUtil.EntityToBytes(entity));
             stack.Attributes.SetString(CAPTURED_ENTITY_CLASS, api.World.ClassRegistry.GetEntityClassName(entity.GetType()));
@@ -143,7 +143,9 @@ namespace SpooderAppreciation.src
         }
         protected bool IsCatchable(Entity byEntity, Entity entity)
         {
-            return entity.Code.Path.StartsWith("locust"); // todo 
+            return entity.Code.Path.StartsWith("locust")
+                // only owner can catch their locust
+                && entity.WatchedAttributes.GetString("guardedPlayerUid", null) == byEntity.WatchedAttributes.GetString("playerUID", null); 
         }
     }
 }

@@ -47,7 +47,7 @@ namespace SpooderAppreciation.src
                 tree.SetString(BlockLocustContainer.CAPTURED_ENTITY_SHAPE, tmpCapturedEntityShape);
                 tree.SetString(BlockLocustContainer.CAPTURED_ENTITY_NAME, tmpCapturedEntityName);
                 tree.SetInt(BlockLocustContainer.CAPTURED_ENTITY_TEXTURE_ID, tmpCapturedEntityTextureId);
-                tree.SetFloat("placedYaw", PlacedYaw);
+                tree.SetFloat(BlockLocustContainer.CAPTURED_ENTITY_ROTATION, PlacedYaw);
             }
         }
 
@@ -59,7 +59,7 @@ namespace SpooderAppreciation.src
             tmpCapturedEntityShape = tree.GetString(BlockLocustContainer.CAPTURED_ENTITY_SHAPE);
             tmpCapturedEntityName = tree.GetString(BlockLocustContainer.CAPTURED_ENTITY_NAME);
             tmpCapturedEntityTextureId = tree.GetInt(BlockLocustContainer.CAPTURED_ENTITY_TEXTURE_ID);
-            PlacedYaw = tree.GetFloat("placedYaw", 0f);
+            PlacedYaw = tree.GetFloat(BlockLocustContainer.CAPTURED_ENTITY_ROTATION, 0f);
         }
 
         public override void OnBlockPlaced(ItemStack byItemStack = null)
