@@ -1,3 +1,6 @@
 {
-    "hello": "hello world!"
+    "block-locustcontainer-opened": "Small animal cage (open)",
+    "blockdesc-locustcontainer-opened": "Attack a small animal with this cage to catch it.",
+    "block-locustcontainer-closed": "Small animal cage (closed)",
+    "blockdesc-locustcontainer-closed": "Contains a captured animal. Break the Block to release it."
 }

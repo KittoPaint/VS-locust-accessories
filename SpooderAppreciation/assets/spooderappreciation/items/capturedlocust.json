@@ -1,9 +1,0 @@
-{
-    "code": "capturedlocust",
-    "type": "item",
-    "stackSize": 1,
-    "creativeInventory": true,
-    "textures": {
-        "inventory": "game:items/egg"
-    }
-}
