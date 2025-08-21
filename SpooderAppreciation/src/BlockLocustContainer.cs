@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,6 +18,7 @@ namespace SpooderAppreciation.src
         public const string CAPTURED_ENTITY_NAME = "capturedEntityName";
         public const string CAPTURED_ENTITY_SHAPE = "capturedEntityShape";
         public const string CAPTURED_ENTITY_TEXTURE_ID = "capturedEntityTextureId";
+        public const string CAPTURED_ENTITY_ROTATION = "capturedEntityRotation";
         public static Dictionary<string, CapturedEntityTextures> EntitiyTextureIds(ICoreAPI api)
         {
             Dictionary<string, CapturedEntityTextures> entityTextureSubIds;
@@ -39,7 +41,7 @@ namespace SpooderAppreciation.src
             api.Logger.Notification($"PickupLocust entity {0}", attackedEntity);
             base.OnAttackingWith(world, byEntity, attackedEntity, itemslot);
             if (attackedEntity != null
-                //&& !itemslot.Itemstack.Attributes.HasAttribute(CAPTURED_ENTITY)
+                && !itemslot.Itemstack.Attributes.HasAttribute(CAPTURED_ENTITY)
                 && IsCatchable(byEntity, attackedEntity))
             {
                 ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "closed")));
@@ -58,6 +60,28 @@ namespace SpooderAppreciation.src
             {
                 dsc.AppendLine("(" + Lang.Get("item-creature-" + entityName) + ")");
             }
+        }
+
+        public override bool TryPlaceBlock(IWorldAccessor world, IPlayer byPlayer, ItemStack itemstack, BlockSelection blockSel, ref string failureCode)
+        {
+            // todo
+            return base.TryPlaceBlock(world, byPlayer, itemstack, blockSel, ref failureCode);
+        }
+
+        public override bool DoPlaceBlock(IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel, ItemStack byItemStack)
+        {
+            bool placed = base.DoPlaceBlock(world, byPlayer, blockSel, byItemStack);
+            if (placed)
+            {
+                var be = world.BlockAccessor.GetBlockEntity(blockSel.Position) as BlockEntityLocustContainer;
+                if (be != null && byPlayer?.Entity != null)
+                {
+                    float yaw = (float)(byPlayer.Entity.ServerPos.Yaw - Math.PI/2);
+                    be.PlacedYaw = yaw;
+                    be.MarkDirty(true);
+                }
+            }
+            return placed;
         }
 
         public override ItemStack OnPickBlock(IWorldAccessor world, BlockPos pos)

@@ -21,7 +21,7 @@ namespace SpooderAppreciation.src
         public string tmpCapturedEntityName;
         public CagedEntityRenderer renderer;
         protected MeshData currentMesh;
-
+        public float PlacedYaw { get; set; }
         public override void Initialize(ICoreAPI api)
         {
             base.Initialize(api);
@@ -47,6 +47,7 @@ namespace SpooderAppreciation.src
                 tree.SetString(BlockLocustContainer.CAPTURED_ENTITY_SHAPE, tmpCapturedEntityShape);
                 tree.SetString(BlockLocustContainer.CAPTURED_ENTITY_NAME, tmpCapturedEntityName);
                 tree.SetInt(BlockLocustContainer.CAPTURED_ENTITY_TEXTURE_ID, tmpCapturedEntityTextureId);
+                tree.SetFloat("placedYaw", PlacedYaw);
             }
         }
 
@@ -58,6 +59,7 @@ namespace SpooderAppreciation.src
             tmpCapturedEntityShape = tree.GetString(BlockLocustContainer.CAPTURED_ENTITY_SHAPE);
             tmpCapturedEntityName = tree.GetString(BlockLocustContainer.CAPTURED_ENTITY_NAME);
             tmpCapturedEntityTextureId = tree.GetInt(BlockLocustContainer.CAPTURED_ENTITY_TEXTURE_ID);
+            PlacedYaw = tree.GetFloat("placedYaw", 0f);
         }
 
         public override void OnBlockPlaced(ItemStack byItemStack = null)
@@ -84,7 +86,7 @@ namespace SpooderAppreciation.src
             try
             {
                 renderer = new CagedEntityRenderer(Api as ICoreClientAPI, tmpCapturedEntityName, tmpCapturedEntityTextureId, tmpCapturedEntityShape);
-                currentMesh = renderer.genMesh();
+                currentMesh = renderer.genMesh(PlacedYaw);
             }
             catch (Exception) { }
         }

@@ -44,10 +44,10 @@
     ],
     "shapebytype": {
         "*-closed": {
-            "base": "game:block/wood/cage/closed"
+            "base": "game:block/wood/displaycase/tall-generic"
         },
         "*-opened": {
-            "base": "game:block/wood/cage/opened"
+            "base": "game:block/wood/displaycase/tall-generic"
         }
     },
     "drops": [

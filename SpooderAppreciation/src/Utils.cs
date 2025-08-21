@@ -92,18 +92,17 @@ namespace SpooderAppreciation.src
             }
         }
 
-        public MeshData genMesh(float scale = 1f)
+        public MeshData genMesh(float yaw)
         {
             MeshData currentMesh = null;
             if (capi != null && entityShape != null)
             {
                 Shape shape = capi.Assets.TryGet(new AssetLocation(entityShape)).ToObject<Shape>();
-                capi.Tesselator.TesselateShapeWithJointIds("locustcontainer", shape, out currentMesh, this, new Vec3f());
+                Vec3f rotation = new Vec3f(0, yaw * GameMath.RAD2DEG, 0);
+                capi.Tesselator.TesselateShapeWithJointIds("locustcontainer", shape, out currentMesh, this, rotation);
                 ModelTransform transform = ModelTransform.NoTransform;
-                scale *= 0.7f;
-                transform.Scale = scale;
                 currentMesh.ModelTransform(transform);
-                currentMesh.Translate(0f, 0.0625f - (1 - scale) / 2, 0f);
+                currentMesh.Translate(0f, 0.0625f/ 2, 0f);
             }
             return currentMesh;
         }
