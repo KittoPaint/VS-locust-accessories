@@ -1,14 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
-using Vintagestory.GameContent;
 
 namespace SpooderAppreciation.src
 {
@@ -102,7 +98,7 @@ namespace SpooderAppreciation.src
                 capi.Tesselator.TesselateShapeWithJointIds("locustcontainer", shape, out currentMesh, this, rotation);
                 ModelTransform transform = ModelTransform.NoTransform;
                 currentMesh.ModelTransform(transform);
-                currentMesh.Translate(0f, 0.0625f/ 2, 0f);
+                currentMesh.Translate(0f, 0.0625f / 2, 0f);
             }
             return currentMesh;
         }

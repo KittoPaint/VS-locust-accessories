@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -11,14 +9,9 @@ using Vintagestory.API.MathTools;
 
 namespace SpooderAppreciation.src
 {
-    internal class BlockLocustContainer: Block
+    internal class BlockLocustContainer : Block
     {
-        public const string CAPTURED_ENTITY = "capturedEntity";
-        public const string CAPTURED_ENTITY_CLASS = "capturedEntityClass";
-        public const string CAPTURED_ENTITY_NAME = "capturedEntityName";
-        public const string CAPTURED_ENTITY_SHAPE = "capturedEntityShape";
-        public const string CAPTURED_ENTITY_TEXTURE_ID = "capturedEntityTextureId";
-        public const string CAPTURED_ENTITY_ROTATION = "capturedEntityRotation";
+        public LocustContainerData data = new LocustContainerData();
 
         public static Dictionary<string, CapturedEntityTextures> EntitiyTextureIds(ICoreAPI api)
         {
@@ -37,35 +30,83 @@ namespace SpooderAppreciation.src
             return entityTextureSubIds;
         }
 
-        public override void OnAttackingWith(IWorldAccessor world, Entity byEntity, Entity attackedEntity, ItemSlot itemslot)
+        public override void OnHeldInteractStart(ItemSlot itemslot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
         {
-            base.OnAttackingWith(world, byEntity, attackedEntity, itemslot);
-            if (attackedEntity != null
-                && !itemslot.Itemstack.Attributes.HasAttribute(CAPTURED_ENTITY)
-                && IsCatchable(byEntity, attackedEntity))
+            if (!firstEvent || byEntity != null ? byEntity.Controls.Sneak : true) return;
+            if (itemslot.Itemstack.Attributes.HasAttribute(LocustContainerData.CAPTURED_ENTITY) && IsRealeasable(byEntity))
             {
-                ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "closed")));
-                itemslot.TakeOutWhole();
-                itemslot.Itemstack = newStack;
-                CatchEntity(attackedEntity, itemslot.Itemstack);
-                attackedEntity.Die(EnumDespawnReason.PickedUp);
+                ReleaseEntity(itemslot, byEntity, blockSel, ref handling);
+            }
+            else if (entitySel != null && IsCatchable(byEntity, entitySel.Entity))
+            {
+                CatchEntity(itemslot, byEntity, entitySel.Entity, ref handling);
+            }
+        }
+
+        private void CatchEntity(ItemSlot itemslot, EntityAgent byEntity, Entity entity, ref EnumHandHandling handling)
+        {
+            if (!entity.Alive) return;
+            handling = EnumHandHandling.PreventDefault;
+            ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "closed")));
+            itemslot.TakeOutWhole();
+            itemslot.Itemstack = newStack;
+            SaveAttributes(itemslot.Itemstack, entity);
+            if (api.Side == EnumAppSide.Server) entity.Die(EnumDespawnReason.PickedUp);
+        }
+
+        // TODO: bug where I need to put cage down and back up to catch new entity
+        private void ReleaseEntity(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, ref EnumHandHandling handling)
+        {
+            if (blockSel == null) return;
+            handling = EnumHandHandling.PreventDefault;
+            if (api.Side == EnumAppSide.Server)
+            {
+                var be = api.World.BlockAccessor.GetBlockEntity(blockSel.Position) as BlockEntityLocustContainer;
+                Entity entity = EntityUtil.BytesToEntity(data.tmpCapturedEntityBytes, data.tmpCapturedEntityClass, api.World);
+                if (entity != null)
+                {
+                    Vec3d pos = new Vec3d(blockSel.Position.X + 0.5f, blockSel.Position.Y + 0.5f, blockSel.Position.Z + 0.5f);
+                    switch (blockSel.Face.Index)
+                    {
+                        case BlockFacing.indexNORTH:
+                            pos = pos.Add(0.0f, 0.0f, -1.0f);
+                            break;
+                        case BlockFacing.indexEAST:
+                            pos = pos.Add(1.0f, 0.0f, 0.0f);
+                            break;
+                        case BlockFacing.indexSOUTH:
+                            pos = pos.Add(0.0f, 0.0f, 1.0f);
+                            break;
+                        case BlockFacing.indexWEST:
+                            pos = pos.Add(-1.0f, 0.0f, 0.0f);
+                            break;
+                        case BlockFacing.indexUP:
+                            pos = pos.Add(0.0f, 1.0f, 0.0f);
+                            break;
+                        case BlockFacing.indexDOWN:
+                            pos = pos.Add(0.0f, -1.0f, 0.0f);
+                            break;
+                        default:
+                            pos = pos.Add(0.0f, 1.0f, 0.0f);
+                            break;
+                    }
+
+                    entity.Pos.SetPos(pos);
+                    entity.ServerPos.SetPos(pos);
+                    api.World.SpawnEntity(entity);
+                    ClearAttributes(slot.Itemstack);
+                }
             }
         }
 
         public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
         {
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
-            string entityName = inSlot.Itemstack.Attributes.GetString(CAPTURED_ENTITY_NAME);
-            if (inSlot.Itemstack.Attributes.HasAttribute(CAPTURED_ENTITY_NAME))
+            string entityName = inSlot.Itemstack.Attributes.GetString(LocustContainerData.CAPTURED_ENTITY_NAME);
+            if (inSlot.Itemstack.Attributes.HasAttribute(LocustContainerData.CAPTURED_ENTITY_NAME))
             {
                 dsc.AppendLine("(" + Lang.Get("item-creature-" + entityName) + ")");
             }
-        }
-
-        public override bool TryPlaceBlock(IWorldAccessor world, IPlayer byPlayer, ItemStack itemstack, BlockSelection blockSel, ref string failureCode)
-        {
-            // todo
-            return base.TryPlaceBlock(world, byPlayer, itemstack, blockSel, ref failureCode);
         }
 
         public override bool DoPlaceBlock(IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel, ItemStack byItemStack)
@@ -76,7 +117,7 @@ namespace SpooderAppreciation.src
                 var be = world.BlockAccessor.GetBlockEntity(blockSel.Position) as BlockEntityLocustContainer;
                 if (be != null && byPlayer?.Entity != null)
                 {
-                    float yaw = (float)(byPlayer.Entity.ServerPos.Yaw - Math.PI/2);
+                    float yaw = (float)(byPlayer.Entity.ServerPos.Yaw - Math.PI / 2);
                     be.PlacedYaw = yaw;
                     be.MarkDirty(true);
                 }
@@ -86,29 +127,16 @@ namespace SpooderAppreciation.src
 
         public override ItemStack OnPickBlock(IWorldAccessor world, BlockPos pos)
         {
-            BlockEntityLocustContainer entity = api.World.BlockAccessor.GetBlockEntity(pos) as BlockEntityLocustContainer;
-            if (entity != null && entity.tmpCapturedEntityBytes != null && entity.tmpCapturedEntityClass != null)
+            BlockEntityLocustContainer blockEntity = api.World.BlockAccessor.GetBlockEntity(pos) as BlockEntityLocustContainer;
+            if (blockEntity != null && data.tmpCapturedEntityBytes != null && data.tmpCapturedEntityClass != null)
             {
                 ItemStack stack = new ItemStack(this);
-
-                stack.Attributes.SetBytes(CAPTURED_ENTITY, entity.tmpCapturedEntityBytes);
-                stack.Attributes.SetString(CAPTURED_ENTITY_CLASS, entity.tmpCapturedEntityClass);
-                stack.Attributes.SetString(CAPTURED_ENTITY_NAME, entity.tmpCapturedEntityName);
-                stack.Attributes.SetString(CAPTURED_ENTITY_SHAPE, entity.tmpCapturedEntityShape);
-                stack.Attributes.SetInt(CAPTURED_ENTITY_TEXTURE_ID, entity.tmpCapturedEntityTextureId);
+                SaveAttributes(stack, data); // todo not sure if needed if I keep data in block class
                 return stack;
             }
             return new ItemStack(world.BlockAccessor.GetBlock(CodeWithVariant("type", "opened")));
         }
 
-        private void CatchEntity(Entity entity, ItemStack stack)
-        {
-            stack.Attributes.SetBytes(CAPTURED_ENTITY, EntityUtil.EntityToBytes(entity));
-            stack.Attributes.SetString(CAPTURED_ENTITY_CLASS, api.World.ClassRegistry.GetEntityClassName(entity.GetType()));
-            stack.Attributes.SetString(CAPTURED_ENTITY_NAME, entity.Properties.Code.GetName());
-            stack.Attributes.SetString(CAPTURED_ENTITY_SHAPE, entity.Properties.Client.Shape.Base.Clone().WithPathPrefix("shapes/").WithPathPrefix(entity.Properties.Client.Shape.Base.Domain + ":").WithPathAppendix(".json").Path);
-            stack.Attributes.SetInt(CAPTURED_ENTITY_TEXTURE_ID, entity.WatchedAttributes.GetInt("textureIndex", 0));
-        }
         public override void OnCollectTextures(ICoreAPI api, ITextureLocationDictionary textureDict)
         {
             base.OnCollectTextures(api, textureDict);
@@ -141,11 +169,43 @@ namespace SpooderAppreciation.src
                 }
             }
         }
-        protected bool IsCatchable(Entity byEntity, Entity entity)
+        private static bool IsCatchable(Entity byEntity, Entity entity)
         {
             return entity.Code.Path.StartsWith("locust")
-                // only owner can catch their locust
-                && entity.WatchedAttributes.GetString("guardedPlayerUid", null) == byEntity.WatchedAttributes.GetString("playerUID", null); 
+                && entity.WatchedAttributes.GetString("guardedPlayerUid", null) == byEntity.WatchedAttributes.GetString("playerUID", null);
+        }
+
+        private static bool IsRealeasable(Entity byEntity)
+        {
+            return true;
+        }
+
+        private static void SaveAttributes(ItemStack stack, Entity entity)
+        {
+            stack.Attributes.SetBytes(LocustContainerData.CAPTURED_ENTITY, EntityUtil.EntityToBytes(entity));
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_CLASS, entity.Class);
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_NAME, entity.Properties.Code.GetName());
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_SHAPE, entity.Properties.Client.Shape.Base.Clone().WithPathPrefix("shapes/").WithPathPrefix(entity.Properties.Client.Shape.Base.Domain + ":").WithPathAppendix(".json").Path);
+            stack.Attributes.SetInt(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID, entity.WatchedAttributes.GetInt("textureIndex", 0));
+        }
+
+        private static void SaveAttributes(ItemStack stack, LocustContainerData data)
+        {
+            stack.Attributes.SetBytes(LocustContainerData.CAPTURED_ENTITY, data.tmpCapturedEntityBytes);
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_CLASS, data.tmpCapturedEntityClass);
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_NAME, data.tmpCapturedEntityName);
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_SHAPE, data.tmpCapturedEntityShape);
+            stack.Attributes.SetInt(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID, data.tmpCapturedEntityTextureId);
+        }
+
+        private static void ClearAttributes(ItemStack stack)
+        {
+            stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY);
+            stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_CLASS);
+            stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_NAME);
+            stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_SHAPE);
+            stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID);
+
         }
     }
 }
