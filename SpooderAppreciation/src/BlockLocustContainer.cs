@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using Vintagestory.API.Common;
@@ -95,6 +94,7 @@ namespace SpooderAppreciation.src
                     entity.ServerPos.SetPos(pos);
                     api.World.SpawnEntity(entity);
                     ClearAttributes(slot.Itemstack);
+                    be.MarkDirty(true);
                 }
             }
         }
