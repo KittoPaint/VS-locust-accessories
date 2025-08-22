@@ -13,7 +13,6 @@ public static class Patch_AiTaskJealousSeekEntity
 
         if (ownerSelf != null && ownerSelf == __instance.targetEntity.WatchedAttributes.GetString("guardedPlayerUid", null))
         {
-            __instance.entity.World.Logger.Debug("[SpooderAppreciation] Cancelled jealous seeking behaviour");
             __instance.entity.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager?.StopTask(typeof(AiTaskJealousSeekEntity));
             __instance.ClearAttacker();
             __instance.targetEntity = null;
@@ -34,7 +33,6 @@ public static class Patch_AiTaskJealousMeleeAttack
 
         if (ownerSelf != null && ownerSelf == __instance.targetEntity.WatchedAttributes.GetString("guardedPlayerUid", null))
         {
-            __instance.entity.World.Logger.Debug("[SpooderAppreciation] Cancelled jelous melee attack: same owner locusts.");
             __instance.entity.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager?.StopTask(typeof(AiTaskJealousMeleeAttack));
             __instance.ClearAttacker();
             __instance.targetEntity = null;

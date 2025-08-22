@@ -11,12 +11,15 @@ namespace SpooderAppreciation.src.util
         public const string CAPTURED_ENTITY_SHAPE = "capturedEntityShape";
         public const string CAPTURED_ENTITY_TEXTURE_ID = "capturedEntityTextureId";
         public const string CAPTURED_ENTITY_ROTATION = "capturedEntityRotation";
+        public const string CAPTURED_ENTITY_OWNER = "capturedEntityOwner";
 
         public byte[] tmpCapturedEntityBytes;
         public string tmpCapturedEntityClass;
         public string tmpCapturedEntityShape;
         public int tmpCapturedEntityTextureId;
         public string tmpCapturedEntityName;
+        public string tmpCapturedEntityOwner;
+
         public static void SaveAttributes(ItemStack stack, Entity entity)
         {
             stack.Attributes.SetBytes(LocustContainerData.CAPTURED_ENTITY, EntityUtil.EntityToBytes(entity));
@@ -25,6 +28,7 @@ namespace SpooderAppreciation.src.util
             stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_SHAPE, entity.Properties.Client.Shape.Base.Clone().WithPathPrefix("shapes/")
                                                     .WithPathPrefix(entity.Properties.Client.Shape.Base.Domain + ":").WithPathAppendix(".json").Path);
             stack.Attributes.SetInt(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID, entity.WatchedAttributes.GetInt("textureIndex", 0));
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_OWNER, entity.WatchedAttributes.GetString("guardedPlayerUid", null));
         }
         public static void SaveAttributes(ItemStack stack, LocustContainerData data)
         {
@@ -33,6 +37,7 @@ namespace SpooderAppreciation.src.util
             stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_NAME, data.tmpCapturedEntityName);
             stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_SHAPE, data.tmpCapturedEntityShape);
             stack.Attributes.SetInt(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID, data.tmpCapturedEntityTextureId);
+            stack.Attributes.SetString(LocustContainerData.CAPTURED_ENTITY_OWNER, data.tmpCapturedEntityOwner);
         }
         public static void ClearAttributes(ItemStack stack)
         {
@@ -41,6 +46,7 @@ namespace SpooderAppreciation.src.util
             stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_NAME);
             stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_SHAPE);
             stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID);
+            stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_OWNER);
         }
     }
 }

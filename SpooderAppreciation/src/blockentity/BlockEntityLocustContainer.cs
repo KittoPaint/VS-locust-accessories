@@ -38,6 +38,7 @@ namespace SpooderAppreciation.src.blockentity
                 tree.SetString(LocustContainerData.CAPTURED_ENTITY_SHAPE, data.tmpCapturedEntityShape);
                 tree.SetString(LocustContainerData.CAPTURED_ENTITY_NAME, data.tmpCapturedEntityName);
                 tree.SetInt(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID, data.tmpCapturedEntityTextureId);
+                tree.SetString(LocustContainerData.CAPTURED_ENTITY_OWNER, data.tmpCapturedEntityOwner);
                 tree.SetFloat(LocustContainerData.CAPTURED_ENTITY_ROTATION, PlacedYaw);
             }
         }
@@ -50,6 +51,7 @@ namespace SpooderAppreciation.src.blockentity
             data.tmpCapturedEntityShape = tree.GetString(LocustContainerData.CAPTURED_ENTITY_SHAPE);
             data.tmpCapturedEntityName = tree.GetString(LocustContainerData.CAPTURED_ENTITY_NAME);
             data.tmpCapturedEntityTextureId = tree.GetInt(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID);
+            data.tmpCapturedEntityOwner = tree.GetString(LocustContainerData.CAPTURED_ENTITY_OWNER);
             PlacedYaw = tree.GetFloat(LocustContainerData.CAPTURED_ENTITY_ROTATION, 0f);
         }
 
@@ -63,6 +65,7 @@ namespace SpooderAppreciation.src.blockentity
                 data.tmpCapturedEntityShape = byItemStack.Attributes.GetString(LocustContainerData.CAPTURED_ENTITY_SHAPE);
                 data.tmpCapturedEntityName = byItemStack.Attributes.GetString(LocustContainerData.CAPTURED_ENTITY_NAME);
                 data.tmpCapturedEntityTextureId = byItemStack.Attributes.GetInt(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID);
+                data.tmpCapturedEntityOwner = byItemStack.Attributes.GetString(LocustContainerData.CAPTURED_ENTITY_OWNER);
             }
             MarkDirty(true);
         }

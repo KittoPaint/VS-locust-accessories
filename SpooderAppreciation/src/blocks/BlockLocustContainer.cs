@@ -33,7 +33,7 @@ namespace SpooderAppreciation.src.blocks
         public override void OnHeldInteractStart(ItemSlot itemslot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
         {
             if (!firstEvent || byEntity != null ? byEntity.Controls.Sneak : false) return;
-            if (itemslot.Itemstack.Attributes.HasAttribute(LocustContainerData.CAPTURED_ENTITY) && IsRealeasable(byEntity))
+            if (itemslot.Itemstack.Attributes.HasAttribute(LocustContainerData.CAPTURED_ENTITY) && IsRealeasable(byEntity, itemslot.Itemstack))
             {
                 ReleaseEntity(itemslot, byEntity, blockSel, ref handling);
             }
@@ -178,9 +178,9 @@ namespace SpooderAppreciation.src.blocks
                 && entity.WatchedAttributes.GetString("guardedPlayerUid", null) == byEntity.WatchedAttributes.GetString("playerUID", null);
         }
 
-        private static bool IsRealeasable(Entity byEntity)
+        private static bool IsRealeasable(Entity byEntity, ItemStack itemStack)
         {
-            return true;
+            return byEntity.WatchedAttributes.GetString("playerUID") == itemStack.Attributes.GetString(LocustContainerData.CAPTURED_ENTITY_OWNER);
         }
 
     }
