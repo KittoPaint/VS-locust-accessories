@@ -20,7 +20,7 @@ namespace SpooderAppreciation.src.blockentity
         }
         public override void OnBlockBroken(IPlayer byPlayer = null)
         {
-            Entity entity = GetCapturedEntity();
+            Entity entity = EntityUtil.BytesToEntity(data.tmpCapturedEntityBytes, data.tmpCapturedEntityClass, Api.World);
             if (entity != null)
             {
                 entity.Pos.SetPos(Pos);
@@ -80,17 +80,6 @@ namespace SpooderAppreciation.src.blockentity
                 currentMesh = renderer.genMesh(PlacedYaw);
             }
             catch (Exception) { }
-        }
-        private Entity GetCapturedEntity()
-        {
-            if (data.tmpCapturedEntityBytes != null && data.tmpCapturedEntityClass != null)
-            {
-                return EntityUtil.BytesToEntity(data.tmpCapturedEntityBytes, data.tmpCapturedEntityClass, Api.World);
-            }
-            else
-            {
-                return null;
-            }
         }
 
     }

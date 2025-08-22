@@ -41,7 +41,6 @@ namespace SpooderAppreciation.src.util
             stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_NAME);
             stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_SHAPE);
             stack.Attributes.RemoveAttribute(LocustContainerData.CAPTURED_ENTITY_TEXTURE_ID);
-
         }
     }
 }

@@ -4,7 +4,7 @@
     "entityclass": "spooderappreciation:blockentitylocustcontainer",
     "creativeinventory": {
         "general": [
-            "*-opened"
+            "*-empty"
         ]
     },
     "heldTpIdleAnimation": "holdbothhands",
@@ -37,16 +37,16 @@
         {
             "code": "type",
             "states": [
-                "closed",
-                "opened"
+                "full",
+                "empty"
             ]
         }
     ],
     "shapebytype": {
-        "*-closed": {
+        "*-full": {
             "base": "game:block/wood/displaycase/tall-generic"
         },
-        "*-opened": {
+        "*-empty": {
             "base": "game:block/wood/displaycase/tall-generic"
         }
     },
@@ -66,9 +66,9 @@
         "all": false
     },
     "sounds": {
-        "place": "game:block/planks",
-        "hit": "game:block/planks",
-        "break": "game:block/planks",
-        "walk": "game:walk/wood"
+        "place": "game:block/glass",
+        "hit": "game:block/glass",
+        "break": "game:block/glass",
+        "walk": "game:walk/glass"
     }
 }

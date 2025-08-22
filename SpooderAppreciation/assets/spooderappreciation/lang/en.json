@@ -1,6 +1,6 @@
 {
-    "block-locustcontainer-opened": "Small animal cage (open)",
-    "blockdesc-locustcontainer-opened": "Attack a small animal with this cage to catch it.",
-    "block-locustcontainer-closed": "Small animal cage (closed)",
-    "blockdesc-locustcontainer-closed": "Contains a captured animal. Break the Block to release it."
+    "block-locustcontainer-empty": "Locust Container (empty)",
+    "blockdesc-locustcontainer-empty": "Right click to collect friendly locust.",
+    "block-locustcontainer-full": "Locust Container (full)",
+    "blockdesc-locustcontainer-full": "Contains friendly locust. Right click to realease it. Breaking container will release creature and destroy the block."
 }

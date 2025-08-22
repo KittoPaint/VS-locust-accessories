@@ -47,7 +47,7 @@ namespace SpooderAppreciation.src.blocks
         {
             if (!entity.Alive) return;
             handling = EnumHandHandling.PreventDefault;
-            ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "closed")));
+            ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "full")));
             slot.TakeOutWhole();
             slot.Itemstack = newStack;
             LocustContainerData.SaveAttributes(slot.Itemstack, entity);
@@ -95,7 +95,7 @@ namespace SpooderAppreciation.src.blocks
                     api.World.SpawnEntity(entity);
                  
                 }
-                ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "opened")));
+                ItemStack newStack = new ItemStack(api.World.GetBlock(CodeWithVariant("type", "empty")));
                 slot.TakeOutWhole();
                 slot.Itemstack = newStack;
                 LocustContainerData.ClearAttributes(slot.Itemstack);
@@ -137,7 +137,7 @@ namespace SpooderAppreciation.src.blocks
                 LocustContainerData.SaveAttributes(stack, be.data);
                 return stack;
             }
-            return new ItemStack(world.BlockAccessor.GetBlock(CodeWithVariant("type", "opened")));
+            return new ItemStack(world.BlockAccessor.GetBlock(CodeWithVariant("type", "full")));
         }
 
         public override void OnCollectTextures(ICoreAPI api, ITextureLocationDictionary textureDict)
