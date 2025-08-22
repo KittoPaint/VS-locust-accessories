@@ -53,7 +53,7 @@
     "drops": [
         {
             "type": "block",
-            "code": "locustcontainer"
+            "code": "spooderappreciation:locustcontainer-empty"
         }
     ],
     "blockmaterial": "Wood",

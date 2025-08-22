@@ -1,0 +1,22 @@
+{
+    "ingredientPattern": "N,D,N",
+    "requiresTrait": "tinkerer",
+    "width": 3,
+    "height": 1,
+    "ingredients": {
+        "D": {
+            "type": "block",
+            "code": "game:talldisplaycase-generic",
+            "quantity": 1
+        },
+        "N": {
+            "type": "item",
+            "code": "game:metalnailsandstrips-*",
+            "quantity": 1
+        }
+    },
+    "output": {
+        "type": "block",
+        "code": "spooderappreciation:locustcontainer-empty"
+    }
+}
