@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SpooderAppreciation.src.blocks;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Vintagestory.API.Client;
@@ -6,7 +7,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
 
-namespace SpooderAppreciation.src
+namespace SpooderAppreciation.src.util
 {
     public class CapturedEntityTextures
     {

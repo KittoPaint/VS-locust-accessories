@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
-using SpooderAppreciation.src;
+using SpooderAppreciation.src.blockentity;
+using SpooderAppreciation.src.blocks;
 using Vintagestory.API.Common;
 
 namespace SpooderAppreciation

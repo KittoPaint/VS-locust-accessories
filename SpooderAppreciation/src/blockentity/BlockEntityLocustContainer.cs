@@ -1,13 +1,15 @@
-﻿using System;
+﻿using SpooderAppreciation.src.util;
+using System;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
 
-namespace SpooderAppreciation.src
+namespace SpooderAppreciation.src.blockentity
 {
     internal class BlockEntityLocustContainer : BlockEntity
     {
+        public LocustContainerData data = new LocustContainerData();
         public CagedEntityRenderer renderer;
         protected MeshData currentMesh;
         public float PlacedYaw { get; set; }
@@ -29,7 +31,6 @@ namespace SpooderAppreciation.src
         public override void ToTreeAttributes(ITreeAttribute tree)
         {
             base.ToTreeAttributes(tree);
-            LocustContainerData data = (Block as BlockLocustContainer).data;
             if (data.tmpCapturedEntityBytes != null && data.tmpCapturedEntityClass != null)
             {
                 tree.SetBytes(LocustContainerData.CAPTURED_ENTITY, data.tmpCapturedEntityBytes);
@@ -44,7 +45,6 @@ namespace SpooderAppreciation.src
         public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldAccessForResolve)
         {
             base.FromTreeAttributes(tree, worldAccessForResolve);
-            LocustContainerData data = (Block as BlockLocustContainer).data;
             data.tmpCapturedEntityBytes = tree.GetBytes(LocustContainerData.CAPTURED_ENTITY);
             data.tmpCapturedEntityClass = tree.GetString(LocustContainerData.CAPTURED_ENTITY_CLASS);
             data.tmpCapturedEntityShape = tree.GetString(LocustContainerData.CAPTURED_ENTITY_SHAPE);
@@ -58,7 +58,6 @@ namespace SpooderAppreciation.src
             base.OnBlockPlaced(byItemStack);
             if (byItemStack != null)
             {
-                LocustContainerData data = (Block as BlockLocustContainer).data;
                 data.tmpCapturedEntityBytes = byItemStack.Attributes.GetBytes(LocustContainerData.CAPTURED_ENTITY);
                 data.tmpCapturedEntityClass = byItemStack.Attributes.GetString(LocustContainerData.CAPTURED_ENTITY_CLASS);
                 data.tmpCapturedEntityShape = byItemStack.Attributes.GetString(LocustContainerData.CAPTURED_ENTITY_SHAPE);
@@ -77,7 +76,6 @@ namespace SpooderAppreciation.src
         {
             try
             {
-                LocustContainerData data = (Block as BlockLocustContainer).data;
                 renderer = new CagedEntityRenderer(Api as ICoreClientAPI, data.tmpCapturedEntityName, data.tmpCapturedEntityTextureId, data.tmpCapturedEntityShape);
                 currentMesh = renderer.genMesh(PlacedYaw);
             }
@@ -85,7 +83,6 @@ namespace SpooderAppreciation.src
         }
         private Entity GetCapturedEntity()
         {
-            LocustContainerData data = (Block as BlockLocustContainer).data;
             if (data.tmpCapturedEntityBytes != null && data.tmpCapturedEntityClass != null)
             {
                 return EntityUtil.BytesToEntity(data.tmpCapturedEntityBytes, data.tmpCapturedEntityClass, Api.World);
