@@ -137,7 +137,7 @@ namespace SpooderAppreciation.src.blocks
                 LocustContainerData.SaveAttributes(stack, be.data);
                 return stack;
             }
-            return new ItemStack(world.BlockAccessor.GetBlock(CodeWithVariant("type", "full")));
+            return new ItemStack(world.BlockAccessor.GetBlock(CodeWithVariant("type", "empty")));
         }
 
         public override void OnCollectTextures(ICoreAPI api, ITextureLocationDictionary textureDict)
